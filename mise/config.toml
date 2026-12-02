@@ -16,7 +16,29 @@ btop = { version = "latest", os = "linux" }
 
 [bootstrap.packages]
 "brew:btop" = { os = "macos" }
+# Every Linux machine accepts SSH; see the key-only settings below.
+"apt:openssh-server" = "latest"
 
 [dotfiles]
 "~/.config/starship.toml" = "~/.dotfiles/shell/starship.toml"
 "~/.gitconfig" = "~/.dotfiles/tools/git/.gitconfig"
+
+# Every Linux machine: SSH with keys only, no root login. Copy your key over
+# first (ssh-copy-id), since this turns password login off. sshd uses the
+# first value it reads, and 00- sorts before cloud images' 50-cloud-init.conf.
+[bootstrap.files."/etc/ssh/sshd_config.d/00-keys-only.conf"]
+os = "linux"
+owner = "root"
+group = "root"
+mode = "0644"
+content = """
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+PubkeyAuthentication yes
+"""
+notify = ["ssh"]
+
+# System services are ignored on macOS and Windows.
+[bootstrap.services.ssh]
+on_change = "reload_or_restart"

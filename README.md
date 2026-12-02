@@ -23,14 +23,25 @@ irm https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/install.ps1 | iex
 | 预设 | 平台 | 内容 |
 |------|------|------|
 | `full` | macOS、Linux、Windows | 完全控制的开发机:nushell(登录 shell)、Ghostty、aerospace、LazyVim、Maple Mono 字体、全部 CLI 工具、agents |
-| `minimal` | Linux | 基础 dev 环境:zsh(登录 shell)+ 插件、starship、carapace、neovim、lazygit、uv、btop |
+| `minimal` | Linux | 基础 dev 环境:zsh(登录 shell)+ 插件、starship、carapace、neovim、lazygit、uv、btop;入站不设限,给实验设备用 |
+| `server` | Linux | `minimal` 加防火墙:ufw 默认拒绝入站,只放行 SSH(`mise -E minimal,server`)。服务需要的其他端口由服务自己的部署加规则 |
+
+## SSH
+
+所有 Linux 预设都装 openssh-server,并且只允许密钥登录、禁止 root 登录(`/etc/ssh/sshd_config.d/00-keys-only.conf`)。所以**先把公钥传上去,再跑预设**,否则会把自己锁在外面。每台机器建议在 Bitwarden 里单独建一把密钥,公钥存成 `~/.ssh/<分组>/<主机>.pub`,在 Mac 上:
+
+```bash
+ssh-copy-id -i ~/.ssh/home/node-1.pub ccccr@node-1.local
+```
+
+然后在那台机器上用 `--preset minimal` 或 `--preset server` 跑上面的安装命令。跑完先另开终端确认能用密钥登录,再关掉当前会话。
 
 ## 目录
 
 | 路径 | 内容 |
 |------|------|
-| `mise/config.toml` | 各预设共用:公共 CLI 工具、starship、git 配置 |
-| `mise/config.<preset>.toml` | 预设专属:系统包(apt/brew/winget/scoop)、工具、配置链接、登录 shell |
+| `mise/config.toml` | 各预设共用:公共 CLI 工具、starship、git 配置、仅密钥登录的 SSH |
+| `mise/config.<preset>.toml` | 预设专属(`server` 叠加在 `minimal` 上):系统包(apt/brew/winget/scoop)、工具、配置链接、登录 shell |
 | `shell/` | nushell、zsh、pwsh、starship 配置 |
 | `tools/` | git、nvim(LazyVim)、ghostty、yazi、aerospace 配置 |
 | `agents/` | AI 工具共享指令与 skills,见 [agents/README.md](agents/README.md) |

@@ -1,0 +1,16 @@
+# server: the minimal preset plus a firewall that lets in SSH only.
+# Selected as `mise -E minimal,server` (install.sh --preset server). Services
+# that need more add their own rules, e.g. HTTPS on a VPN interface.
+
+[bootstrap.packages]
+"apt:ufw" = "latest"
+
+[bootstrap.linux.firewall]
+backend = "ufw"
+default_incoming = "deny"
+default_outgoing = "allow"
+
+[[bootstrap.linux.firewall.rules]]
+name = "ssh"
+port = 22
+protocol = "tcp"

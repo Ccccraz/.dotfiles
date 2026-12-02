@@ -1,9 +1,9 @@
-# minimal: a basic Linux dev box (servers, lab devices) with zsh as login shell.
+# minimal: a basic Linux box (lab devices, and the base of the server preset)
+# with zsh as login shell. Inbound connections stay open.
 
 [bootstrap.packages]
 "apt:curl" = "latest"
 "apt:git" = "latest"
-"apt:openssh-server" = "latest"
 "apt:build-essential" = "latest"
 "apt:zsh" = "latest"
 "apt:zsh-autosuggestions" = "latest"
