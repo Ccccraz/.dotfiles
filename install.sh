@@ -4,9 +4,10 @@
 #   curl -fsSL https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/install.sh | bash -s -- --preset full
 #
 # Options:
-#   --preset full|minimal|server
+#   --preset PRESET[,PRESET...]
 #                           full: dev machine (macOS/Linux); minimal: basic Linux box
-#                           with zsh; server: minimal plus a firewall that lets in SSH only
+#                           with zsh; server: minimal plus a firewall that lets in SSH only;
+#                           netbird: add the NetBird client (Linux), e.g. server,netbird
 #   --dry-run               preview what mise bootstrap would change
 set -euo pipefail
 
@@ -15,7 +16,7 @@ DOTFILES="$HOME/.dotfiles"
 MIN_MISE="2026.10.15"
 
 usage() {
-    echo "usage: install.sh --preset full|minimal|server [--dry-run]"
+    echo "usage: install.sh --preset full|minimal|server[,netbird] [--dry-run]"
 }
 
 version_ge() {
@@ -34,14 +35,21 @@ main() {
             *) echo "unknown argument: $1" >&2; usage >&2; return 1 ;;
         esac
     done
-    local envs="$preset"
-    case "$preset" in
-        full|minimal) ;;
-        server) envs="minimal,server" ;;
-        *) echo "--preset full|minimal|server is required" >&2; return 1 ;;
-    esac
-    if [ "$preset" != full ] && [ "$(uname -s)" != Linux ]; then
-        echo "the $preset preset is Linux only" >&2
+    # Presets are mise environments; server sits on top of minimal.
+    local envs="" part name
+    for part in ${preset//,/ }; do
+        case "$part" in
+            full|minimal|netbird) ;;
+            server) part="minimal server" ;;
+            *) echo "unknown preset: $part" >&2; usage >&2; return 1 ;;
+        esac
+        for name in $part; do
+            case ",$envs," in *",$name,"*) ;; *) envs="${envs:+$envs,}$name" ;; esac
+        done
+    done
+    [ -n "$envs" ] || { usage >&2; return 1; }
+    if [ "$envs" != full ] && [ "$(uname -s)" != Linux ]; then
+        echo "only the full preset runs outside Linux" >&2
         return 1
     fi
 

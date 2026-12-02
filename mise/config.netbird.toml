@@ -1,0 +1,36 @@
+# netbird: the NetBird client, from NetBird's apt repository, running as a
+# service. Add it to another preset, e.g. `install.sh --preset server,netbird`.
+# Joining a network stays manual, since the setup key is a secret:
+#   sudo netbird up --setup-key <key>
+
+[bootstrap.apt.sources.netbird]
+uris = "https://pkgs.netbird.io/debian"
+suites = "stable"
+key = "https://pkgs.netbird.io/debian/public.key"
+fingerprint = "EFE3 7DF0 47DF 7CCD F1FC 54FA 83F7 9AD0 2977 8355"
+
+[bootstrap.packages]
+"apt:netbird" = "latest"
+
+# The package ships no unit; `netbird service install` writes it, as
+# NetBird's own install script does.
+[bootstrap.hooks.post-packages]
+run = "[ -e /etc/systemd/system/netbird.service ] || sudo netbird service install"
+
+# Tells the NetBird client it was installed with apt, as its install script does.
+[bootstrap.directories."/etc/netbird"]
+os = "linux"
+owner = "root"
+group = "root"
+mode = "0755"
+
+[bootstrap.files."/etc/netbird/install.conf"]
+os = "linux"
+owner = "root"
+group = "root"
+mode = "0644"
+content = "package_manager=apt\n"
+
+[bootstrap.services.netbird]
+state = "running"
+enabled = true
