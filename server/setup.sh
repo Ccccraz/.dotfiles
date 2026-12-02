@@ -2,12 +2,12 @@
 # Prepare a fresh Debian/Ubuntu VPS: a sudo user, key-only SSH, a firewall and
 # automatic security updates. Run as root; safe to run again.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/server/setup.sh | bash -s -- --user NAME --github LOGIN
+#   curl -fsSL https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/server/setup.sh | bash -s -- --user NAME
 #
 # Options:
 #   --user NAME      login user to create; asks for its sudo password once
 #   --github LOGIN   take the user's SSH keys from https://github.com/LOGIN.keys;
-#                    without it, root's authorized_keys are copied
+#                    without it, asks for a public key to paste (once)
 set -euo pipefail
 
 usage() {
@@ -42,19 +42,24 @@ main() {
         passwd "$user" </dev/tty
     fi
 
-    # Keys: from GitHub, or root's. Stop before touching sshd if there are none.
-    local home ssh_dir keys
+    # Keys: from GitHub, or pasted here; a rerun keeps the ones already there.
+    # Stop before touching sshd unless there is a valid key.
+    local home ssh_dir keys line
     home="$(getent passwd "$user" | cut -d: -f6)"
     ssh_dir="$home/.ssh"
     keys="$(mktemp)"
     if [ -n "$github" ]; then
         curl -fsSL "https://github.com/$github.keys" >"$keys"
-    elif [ -s /root/.ssh/authorized_keys ]; then
-        cp /root/.ssh/authorized_keys "$keys"
+    elif [ -s "$ssh_dir/authorized_keys" ]; then
+        cp "$ssh_dir/authorized_keys" "$keys"
+    else
+        echo "paste the SSH public key for $user (one line), then press Enter:"
+        read -r line </dev/tty
+        printf '%s\n' "$line" >"$keys"
     fi
-    if ! grep -q '^ssh-\|^ecdsa-\|^sk-' "$keys"; then
+    if ! ssh-keygen -lf "$keys" >/dev/null 2>&1; then
         rm -f "$keys"
-        echo "no SSH keys found for $user; password login left as it was" >&2
+        echo "no valid SSH public key for $user; password login left as it was" >&2
         return 1
     fi
     install -d -m 700 -o "$user" -g "$user" "$ssh_dir"

@@ -27,13 +27,13 @@ irm https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/install.ps1 | iex
 
 ## 服务器
 
-新的 Debian/Ubuntu VPS 先用 root 跑一次 `server/setup.sh`:建一个 sudo 用户(首次运行时提示设置 sudo 密码,SSH 不能用它登录)、只允许密钥登录 SSH、禁止 root 登录、ufw 只放行 SSH、每天自动装安全更新。可以重复执行。
+新的 Debian/Ubuntu 服务器先用 root(或 sudo)跑一次 `server/setup.sh`:建一个 sudo 用户(首次运行时提示设置 sudo 密码,SSH 不能用它登录)、只允许密钥登录 SSH、禁止 root 登录、ufw 只放行 SSH、每天自动装安全更新。可以重复执行。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/server/setup.sh | bash -s -- --user NAME --github LOGIN
+curl -fsSL https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/server/setup.sh | sudo bash -s -- --user NAME
 ```
 
-`--github` 从 `https://github.com/LOGIN.keys` 取公钥;不给就复制 root 的 `authorized_keys`。找不到公钥时脚本停下,不动 sshd。跑完先另开终端确认能用新用户登录,再关掉 root 会话。需要开发环境再按上面的 `minimal` 预设安装。
+脚本会提示粘贴一行公钥(建议每台服务器在 Bitwarden 里单独建一把);也可以用 `--github LOGIN` 改从 `https://github.com/LOGIN.keys` 取。重复执行时保留已有的公钥。公钥无效时脚本停下,不动 sshd。跑完先另开终端确认能用密钥登录,再关掉当前会话。需要开发环境再按上面的 `minimal` 预设安装。
 
 ## 目录
 
