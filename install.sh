@@ -4,7 +4,9 @@
 #   curl -fsSL https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/install.sh | bash -s -- --preset full
 #
 # Options:
-#   --preset full|minimal   full: dev machine (macOS/Linux); minimal: basic Linux box with zsh
+#   --preset full|minimal|server
+#                           full: dev machine (macOS/Linux); minimal: basic Linux box
+#                           with zsh; server: minimal plus a firewall that lets in SSH only
 #   --dry-run               preview what mise bootstrap would change
 set -euo pipefail
 
@@ -13,7 +15,7 @@ DOTFILES="$HOME/.dotfiles"
 MIN_MISE="2026.10.15"
 
 usage() {
-    echo "usage: install.sh --preset full|minimal [--dry-run]"
+    echo "usage: install.sh --preset full|minimal|server [--dry-run]"
 }
 
 version_ge() {
@@ -32,12 +34,14 @@ main() {
             *) echo "unknown argument: $1" >&2; usage >&2; return 1 ;;
         esac
     done
+    local envs="$preset"
     case "$preset" in
         full|minimal) ;;
-        *) echo "--preset full|minimal is required" >&2; return 1 ;;
+        server) envs="minimal,server" ;;
+        *) echo "--preset full|minimal|server is required" >&2; return 1 ;;
     esac
-    if [ "$preset" = minimal ] && [ "$(uname -s)" != Linux ]; then
-        echo "the minimal preset is Linux only" >&2
+    if [ "$preset" != full ] && [ "$(uname -s)" != Linux ]; then
+        echo "the $preset preset is Linux only" >&2
         return 1
     fi
 
@@ -70,7 +74,7 @@ main() {
         PATH="$(mise where ruby@latest)/bin:$PATH"
     fi
     # shellcheck disable=SC2086
-    mise -E "$preset" bootstrap \
+    mise -E "$envs" bootstrap \
         --from "$REPO" --from-dir "$DOTFILES" --config-dir mise \
         --save-env $confirm $dry_run
 }
