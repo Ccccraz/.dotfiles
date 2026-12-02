@@ -25,6 +25,25 @@ irm https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/install.ps1 | iex
 | `full` | macOS、Linux、Windows | 完全控制的开发机:nushell(登录 shell)、Ghostty、aerospace、LazyVim、Maple Mono 字体、全部 CLI 工具、agents |
 | `minimal` | Linux | 基础 dev 环境:zsh(登录 shell)+ 插件、starship、carapace、neovim、lazygit、uv、btop;入站不设限,给实验设备用 |
 | `server` | Linux | `minimal` 加防火墙:ufw 默认拒绝入站,只放行 SSH(`mise -E minimal,server`)。服务需要的其他端口由服务自己的部署加规则 |
+| `netbird` | Linux | 附加层:从 NetBird 官方 apt 源装客户端并作为服务运行。和其他预设组合,如 `--preset server,netbird` |
+
+`--preset` 可以用逗号组合多个预设。
+
+## NetBird
+
+`netbird` 层只负责安装和运行客户端;加入网络要用 setup key,它是凭证,不入库,每台机器手动执行一次:
+
+```bash
+sudo netbird up --setup-key <key>
+```
+
+在 NetBird 后台给不同用途的机器建不同的 setup key,并设置自动加入的组(比如服务器进 `servers`),新机器加入后就直接套用对应的访问策略。
+
+已经用 NetBird 官方脚本装过的机器,先删掉脚本加的 apt 源,否则和 mise 加的源 `Signed-By` 冲突,`apt-get update` 会失败:
+
+```bash
+sudo rm /etc/apt/sources.list.d/netbird.list /usr/share/keyrings/netbird-archive-keyring.gpg
+```
 
 ## SSH
 
