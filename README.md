@@ -25,6 +25,16 @@ irm https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/install.ps1 | iex
 | `full` | macOS、Linux、Windows | 完全控制的开发机:nushell(登录 shell)、Ghostty、aerospace、LazyVim、Maple Mono 字体、全部 CLI 工具、agents |
 | `minimal` | Linux | 基础 dev 环境:zsh(登录 shell)+ 插件、starship、carapace、neovim、lazygit、uv、btop |
 
+## 服务器
+
+新的 Debian/Ubuntu VPS 先用 root 跑一次 `server/setup.sh`:建一个 sudo 用户(首次运行时提示设置 sudo 密码,SSH 不能用它登录)、只允许密钥登录 SSH、禁止 root 登录、ufw 只放行 SSH、每天自动装安全更新。可以重复执行。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/server/setup.sh | bash -s -- --user NAME --github LOGIN
+```
+
+`--github` 从 `https://github.com/LOGIN.keys` 取公钥;不给就复制 root 的 `authorized_keys`。找不到公钥时脚本停下,不动 sshd。跑完先另开终端确认能用新用户登录,再关掉 root 会话。需要开发环境再按上面的 `minimal` 预设安装。
+
 ## 目录
 
 | 路径 | 内容 |
@@ -32,6 +42,7 @@ irm https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/install.ps1 | iex
 | `mise/config.toml` | 各预设共用:公共 CLI 工具、starship、git 配置 |
 | `mise/config.<preset>.toml` | 预设专属:系统包(apt/brew/winget/scoop)、工具、配置链接、登录 shell |
 | `shell/` | nushell、zsh、pwsh、starship 配置 |
+| `server/` | VPS 初始化脚本 `setup.sh` |
 | `tools/` | git、nvim(LazyVim)、ghostty、yazi、aerospace 配置 |
 | `agents/` | AI 工具共享指令与 skills,见 [agents/README.md](agents/README.md) |
 
