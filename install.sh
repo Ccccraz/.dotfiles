@@ -73,10 +73,16 @@ main() {
         mise install ruby@latest
         PATH="$(mise where ruby@latest)/bin:$PATH"
     fi
+    # Under `curl | bash`, stdin is the spent pipe, so password prompts (sudo,
+    # chsh) would read nothing; give mise the terminal when there is one.
+    local input=/dev/null
+    if (: </dev/tty) 2>/dev/null; then
+        input=/dev/tty
+    fi
     # shellcheck disable=SC2086
     mise -E "$envs" bootstrap \
         --from "$REPO" --from-dir "$DOTFILES" --config-dir mise \
-        --save-env $confirm $dry_run
+        --save-env $confirm $dry_run <"$input"
 }
 
 main "$@"
