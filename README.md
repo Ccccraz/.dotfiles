@@ -33,7 +33,7 @@ irm https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/install.ps1 | iex
 curl -fsSL https://raw.githubusercontent.com/Ccccraz/.dotfiles/main/server/setup.sh | sudo bash -s -- --user NAME
 ```
 
-脚本会提示粘贴一行公钥(建议每台服务器在 Bitwarden 里单独建一把);也可以用 `--github LOGIN` 改从 `https://github.com/LOGIN.keys` 取。重复执行时保留已有的公钥。公钥无效时脚本停下,不动 sshd。跑完先另开终端确认能用密钥登录,再关掉当前会话。需要开发环境再按上面的 `minimal` 预设安装。
+脚本会提示粘贴一行公钥(建议每台服务器在 Bitwarden 里单独建一把);也可以用 `--github LOGIN` 改从 `https://github.com/LOGIN.keys` 取。粘贴的公钥会替换已有的;重复执行时直接回车则保留已有的。公钥无效时脚本停下,不动 sshd。跑完先另开终端确认能用密钥登录,再关掉当前会话。需要开发环境再按上面的 `minimal` 预设安装。
 
 ## 目录
 

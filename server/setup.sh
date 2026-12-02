@@ -7,7 +7,7 @@
 # Options:
 #   --user NAME      login user to create; asks for its sudo password once
 #   --github LOGIN   take the user's SSH keys from https://github.com/LOGIN.keys;
-#                    without it, asks for a public key to paste (once)
+#                    without it, asks for a public key to paste (replaces the current ones)
 set -euo pipefail
 
 usage() {
@@ -42,24 +42,33 @@ main() {
         passwd "$user" </dev/tty
     fi
 
-    # Keys: from GitHub, or pasted here; a rerun keeps the ones already there.
-    # Stop before touching sshd unless there is a valid key.
+    # Keys: from GitHub, or pasted here, replacing the current ones. On a
+    # rerun an empty answer keeps them. Stop before touching sshd unless
+    # there is a valid key.
     local home ssh_dir keys line
     home="$(getent passwd "$user" | cut -d: -f6)"
     ssh_dir="$home/.ssh"
     keys="$(mktemp)"
     if [ -n "$github" ]; then
         curl -fsSL "https://github.com/$github.keys" >"$keys"
-    elif [ -s "$ssh_dir/authorized_keys" ]; then
-        cp "$ssh_dir/authorized_keys" "$keys"
     else
-        echo "paste the SSH public key for $user (one line), then press Enter:"
+        if [ -s "$ssh_dir/authorized_keys" ]; then
+            echo "current SSH keys of $user:"
+            ssh-keygen -lf "$ssh_dir/authorized_keys" || true
+            echo "paste a public key to replace them (one line), or press Enter to keep them:"
+        else
+            echo "paste the SSH public key for $user (one line), then press Enter:"
+        fi
         read -r line </dev/tty
-        printf '%s\n' "$line" >"$keys"
+        if [ -z "$line" ] && [ -s "$ssh_dir/authorized_keys" ]; then
+            cp "$ssh_dir/authorized_keys" "$keys"
+        else
+            printf '%s\n' "$line" >"$keys"
+        fi
     fi
     if ! ssh-keygen -lf "$keys" >/dev/null 2>&1; then
         rm -f "$keys"
-        echo "no valid SSH public key for $user; password login left as it was" >&2
+        echo "no valid SSH public key for $user; SSH settings and keys left as they were" >&2
         return 1
     fi
     install -d -m 700 -o "$user" -g "$user" "$ssh_dir"
